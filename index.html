@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ask Ioannina Merch</title>
+<link rel="icon" href="Images/logo.png" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ====== HEADER ====== -->
+<header class="header">
+  <div class="container header-inner">
+    <a href="#/" class="logo">
+      <img src="Images/logo.png" alt="Ask Ioannina Merch" />
+      <span>Ask Ioannina <em>Merch</em></span>
+    </a>
+    <nav class="nav">
+      <a href="#/" data-nav>Αρχική</a>
+      <a href="#/products" data-nav>Προϊόντα</a>
+      <a href="#/about" data-nav>Σχετικά</a>
+    </nav>
+    <div class="header-actions">
+      <a href="#/account" id="accountLink" class="account-link" style="display:none">
+        <span class="avatar">👤</span><span id="accountName">User</span>
+      </a>
+      <a href="#/login" id="loginBtn" class="btn btn-ghost">Σύνδεση</a>
+      <button id="cartBtn" class="btn btn-icon" aria-label="Καλάθι">
+        🛒 <span id="cartCount" class="badge">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ====== MAIN VIEW ====== -->
+<main id="view" class="view"></main>
+
+<!-- ====== CART DRAWER ====== -->
+<aside id="cartDrawer" class="drawer">
+  <div class="drawer-head">
+    <h3>Καλάθι</h3>
+    <button class="btn-close" data-close-cart>✕</button>
+  </div>
+  <div id="cartItems" class="drawer-body"></div>
+  <div class="drawer-foot">
+    <div class="row"><span>Σύνολο:</span><strong id="cartTotal">0,00 €</strong></div>
+    <button id="checkoutBtn" class="btn btn-primary btn-block">Ολοκλήρωση παραγγελίας</button>
+  </div>
+</aside>
+<div id="overlay" class="overlay"></div>
+
+<!-- ====== CHECKOUT MODAL ====== -->
+<div id="checkoutModal" class="modal">
+  <div class="modal-content">
+    <button class="btn-close" data-close-modal>✕</button>
+    <h2>Ολοκλήρωση Παραγγελίας</h2>
+    <form id="checkoutForm">
+      <div class="grid-2">
+        <label>Όνομα<input name="fullName" required></label>
+        <label>Email<input name="email" type="email" required></label>
+        <label>Τηλέφωνο<input name="phone" required></label>
+        <label>Πόλη<input name="city" required></label>
+        <label class="full">Διεύθυνση<input name="address" required></label>
+      </div>
+
+      <h3>Τρόπος πληρωμής</h3>
+      <div class="pay-methods">
+        <label><input type="radio" name="payment" value="card" checked> Κάρτα (Visa/Mastercard) </label>
+        <label><input type="radio" name="payment" value="paypal"> PayPal </label>
+        <label><input type="radio" name="payment" value="googlepay"> G Google Pay </label>
+        <label><input type="radio" name="payment" value="applepay"> Apple Pay </label>
+        <label><input type="radio" name="payment" value="bank"> Τραπεζική κατάθεση </label>
+        <label><input type="radio" name="payment" value="cod"> Αντικαταβολή </label>
+        <label><input type="radio" name="payment" value="iris"> IRIS Άμεσες Πληρωμές </label>
+      </div>
+
+      <div id="cardFields" class="grid-2">
+        <label class="full">Αριθμός κάρτας<input name="cardNumber" placeholder="1234 5678 9012 3456"></label>
+        <label>Λήξη<input name="cardExp" placeholder="MM/YY"></label>
+        <label>CVV<input name="cardCvv" placeholder="123"></label>
+      </div>
+
+      <div class="checkout-total">
+        <span>Σύνολο προς πληρωμή:</span>
+        <strong id="checkoutTotal">0,00 €</strong>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Προχώρα στην πληρωμή</button>
+    </form>
+  </div>
+</div>
+
+<!-- ====== NOTIFICATION CONTAINER ====== -->
+<div id="notifications" class="notifications"></div>
+
+<footer class="footer">
+  <div class="container">
+    <p>© <span id="year"></span> Ask Ioannina Merch</p>
+  </div>
+</footer>
+
+<script src="scripts/config.js"></script>
+<script src="scripts/products.js"></script>
+<script src="scripts/notifications.js"></script>
+<script src="scripts/auth.js"></script>
+<script src="scripts/cart.js"></script>
+<script src="scripts/epsilon-net.js"></script>
+<script src="scripts/router.js"></script>
+<script src="scripts/app.js"></script>
+</body>
+</html>
