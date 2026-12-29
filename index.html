@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e1e26" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>UniversalBrain</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #1e1e26;
+      --bg-panel: #23232e;
+      --bg-card: #272733;
+      --border-dim: #393b4b;
+      --neon-green: #22ff66;
+      --neon-orange: #ff9d00;
+      --neon-red: #ff2e4c;
+      --neon-cyan: #00e5ff;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #131319;
+      color: #f3f4f6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Full screen on Android phones, sleek phone bezel on desktop */
+    .app-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(0, 229, 255, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(34, 255, 102, 0.06) 0%, transparent 45%),
+        #131319;
+    }
+
+    .device-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-main);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 520px) {
+      .device-frame {
+        width: 412px;
+        height: min(860px, 94vh);
+        border-radius: 36px;
+        border: 2px solid #383a4a;
+        box-shadow:
+          0 28px 70px rgba(0, 0, 0, 0.7),
+          0 0 0 8px #181820,
+          0 0 36px rgba(0, 229, 255, 0.08);
+      }
+    }
+
+    /* Slide screen system */
+    .screen {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-main);
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      will-change: transform, opacity;
+    }
+
+    .screen-home {
+      z-index: 10;
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .screen-home.shift-right {
+      transform: translateX(24%);
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .screen-home.shift-left {
+      transform: translateX(-24%);
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .screen-left {
+      z-index: 20;
+      transform: translateX(-100%);
+      opacity: 0;
+      pointer-events: none;
+      background-color: var(--bg-panel);
+    }
+
+    .screen-left.active {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .screen-right {
+      z-index: 20;
+      transform: translateX(100%);
+      opacity: 0;
+      pointer-events: none;
+      background-color: var(--bg-panel);
+    }
+
+    .screen-right.active {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Crisp outlined OBD-style title */
+    .neon-title {
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      text-shadow:
+        -1.5px -1.5px 0 #0b0b10,
+         1.5px -1.5px 0 #0b0b10,
+        -1.5px  1.5px 0 #0b0b10,
+         1.5px  1.5px 0 #0b0b10,
+         0 0 18px rgba(0, 229, 255, 0.28);
+    }
+
+    /* Main square device buttons */
+    .brain-card {
+      position: relative;
+      width: 100%;
+      max-width: 215px;
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      border: 2.5px solid #424559;
+      background:
+        linear-gradient(155deg, rgba(48, 50, 66, 0.65) 0%, rgba(28, 29, 38, 0.92) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .brain-card:hover {
+      border-color: rgba(0, 229, 255, 0.65);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.55),
+        0 0 22px rgba(0, 229, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .brain-card:active {
+      transform: scale(0.96);
+    }
+
+    .brain-card-label {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--bg-main);
+      padding: 0 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #a1a6bd;
+      white-space: nowrap;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Live WebSocket status pill */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid #3c3f52;
+      background: #17171f;
+      transition: all 0.25s ease;
+    }
+
+    .status-pill.connected {
+      color: var(--neon-green);
+      border-color: rgba(34, 255, 102, 0.45);
+      box-shadow: 0 0 14px rgba(34, 255, 102, 0.18);
+    }
+
+    .status-pill.disconnected {
+      color: #ff6b81;
+      border-color: rgba(255, 46, 76, 0.4);
+      box-shadow: 0 0 12px rgba(255, 46, 76, 0.12);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background-color: #ff2e4c;
+      box-shadow: 0 0 8px #ff2e4c;
+    }
+
+    .status-pill.connected .status-dot {
+      background-color: var(--neon-green);
+      box-shadow: 0 0 10px var(--neon-green);
+      animation: pulseDot 1.8s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.82); }
+    }
+
+    /* Diagnostic message styling */
+    .msg-card {
+      position: relative;
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: rgba(20, 20, 27, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-left-width: 4px;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .msg-card.level-green {
+      border-left-color: var(--neon-green);
+      box-shadow: inset 6px 0 16px -10px rgba(34, 255, 102, 0.4);
+    }
+
+    .msg-card.level-orange {
+      border-left-color: var(--neon-orange);
+      box-shadow: inset 6px 0 16px -10px rgba(255, 157, 0, 0.45);
+    }
+
+    .msg-card.level-red {
+      border-left-color: var(--neon-red);
+      box-shadow: inset 6px 0 16px -10px rgba(255, 46, 76, 0.5);
+    }
+
+    .msg-text {
+      font-size: 1rem;
+      line-height: 1.35;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      word-break: break-word;
+    }
+
+    .msg-text.level-green { color: #36ff72; }
+    .msg-text.level-orange { color: #ffab2e; }
+    .msg-text.level-red { color: #ff4763; }
+
+    /* Custom scrollable list with hidden native bar */
+    .msg-scroll {
+      overflow-y: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-right: 10px;
+    }
+    .msg-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Vertical segmented status bar on the right edge */
+    .v-status-bar {
+      position: relative;
+      width: 12px;
+      height: 100%;
+      flex-shrink: 0;
+      border-radius: 999px;
+      border: 1.5px solid #0e0e14;
+      background-color: #14151b;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 18px,
+        rgba(0, 0, 0, 0.65) 18px,
+        rgba(0, 0, 0, 0.65) 20px
+      );
+      overflow: hidden;
+    }
+
+    .v-status-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 100%;
+      border-radius: 999px;
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .v-status-fill.state-green {
+      background: linear-gradient(180deg, rgba(34, 255, 102, 0.85) 0%, rgba(16, 130, 52, 0.9) 100%);
+      box-shadow: 0 0 12px rgba(34, 255, 102, 0.45);
+    }
+
+    .v-status-fill.state-orange {
+      background: linear-gradient(180deg, rgba(255, 157, 0, 0.9) 0%, rgba(163, 88, 0, 0.95) 100%);
+      box-shadow: 0 0 12px rgba(255, 157, 0, 0.5);
+    }
+
+    .v-status-fill.state-red {
+      background: linear-gradient(180deg, rgba(255, 46, 76, 0.95) 0%, rgba(145, 12, 32, 0.95) 100%);
+      box-shadow: 0 0 14px rgba(255, 46, 76, 0.6);
+      animation: barPulse 1.6s infinite;
+    }
+
+    @keyframes barPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    /* Count badges */
+    .badge-dot {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 15, 22, 0.85);
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      bottom: calc(20px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #14141b;
+      border: 1px solid #3f4256;
+      color: #f9fafb;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 60;
+      white-space: nowrap;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .severity-btn {
+      opacity: 0.55;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .severity-btn.selected {
+      opacity: 1;
+      transform: scale(1.04);
+      box-shadow: 0 0 0 2px #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-viewport">
+    <div class="device-frame">
+
+      <!-- ========================================================= -->
+      <!-- CENTER HOME SCREEN: UniversalBrain                        -->
+      <!-- ========================================================= -->
+      <section id="screen-home" class="screen screen-home">
+        <!-- Header -->
+        <header class="px-5 pt-5 pb-3 text-center">
+          <div class="flex items-center justify-center gap-2 mb-2">
+            <span class="mono text-[10px] uppercase tracking-[0.22em] text-cyan-400/80 font-bold">
+              OBD-II Style Diagnostic Hub
+            </span>
+          </div>
+          <h1 class="neon-title text-3xl sm:text-[2.1rem]">UniversalBrain</h1>
+        </header>
+
+        <!-- WebSocket Status & Config Box -->
+        <div class="px-5 mb-4">
+          <div class="rounded-2xl bg-[#181820] border border-[#323445] p-3 flex flex-col gap-2.5 shadow-lg">
+            <div class="flex items-center justify-between gap-2">
+              <div id="ws-status-pill" class="status-pill disconnected">
+                <span class="status-dot"></span>
+                <span id="ws-status-text">Disconnected</span>
+              </div>
+              <button
+                id="btn-reconnect"
+                type="button"
+                class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#292b3a] hover:bg-[#34374a] active:scale-95 text-cyan-300 border border-cyan-500/30 transition"
+              >
+                Reconnect
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="ws-url-input" class="mono text-[10px] uppercase text-gray-400 font-bold shrink-0">URL</label>
+              <input
+                id="ws-url-input"
+                type="text"
+                value="ws://127.0.0.1:8765"
+                spellcheck="false"
+                autocomplete="off"
+                class="mono w-full bg-[#111117] text-xs text-gray-200 px-2.5 py-1.5 rounded-lg border border-[#333649] focus:outline-none focus:border-cyan-400 transition"
+                placeholder="ws://127.0.0.1:8765"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Large Square Buttons -->
+        <main class="flex-1 flex flex-col items-center justify-center gap-9 px-6 pb-6">
+          <!-- Pc Brain Button (opens right panel) -->
+          <button
+            id="btn-open-pc"
+            type="button"
+            class="brain-card"
+            aria-label="Open PcBrain diagnostics"
+          >
+            <span class="brain-card-label">Pc Brain</span>
+            <!-- Custom SVG Desktop Tower Icon -->
+            <svg viewBox="0 0 120 120" class="w-28 h-28 drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]" fill="none">
+              <defs>
+                <linearGradient id="towerFront" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#3a3d4d" />
+                  <stop offset="100%" stop-color="#1c1e26" />
+                </linearGradient>
+                <linearGradient id="towerSide" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#282a36" />
+                  <stop offset="100%" stop-color="#14151c" />
+                </linearGradient>
+              </defs>
+              <!-- Perspective side -->
+              <polygon points="32,20 56,14 56,102 32,96" fill="url(#towerSide)" stroke="#4c5066" stroke-width="1.5" />
+              <!-- Front face -->
+              <rect x="56" y="14" width="38" height="88" rx="4" fill="url(#towerFront)" stroke="#5b607a" stroke-width="1.8" />
+              <!-- Red accent stripe -->
+              <rect x="56" y="20" width="5" height="22" rx="1.5" fill="#ff2e4c" />
+              <!-- Top I/O vents -->
+              <rect x="66" y="24" width="20" height="3" rx="1.5" fill="#14151c" />
+              <rect x="66" y="30" width="20" height="3" rx="1.5" fill="#14151c" />
+              <!-- Power button glowing cyan -->
+              <circle cx="76" cy="46" r="4.5" fill="#121319" stroke="#00e5ff" stroke-width="1.8" />
+              <!-- Front mesh grill -->
+              <rect x="63" y="58" width="24" height="36" rx="2.5" fill="#15161e" stroke="#3c3f52" stroke-width="1.2" />
+              <line x1="66" y1="64" x2="84" y2="64" stroke="#2d3040" stroke-width="2" />
+              <line x1="66" y1="70" x2="84" y2="70" stroke="#2d3040" stroke-width="2" />
+              <line x1="66" y1="76" x2="84" y2="76" stroke="#2d3040" stroke-width="2" />
+              <line x1="66" y1="82" x2="84" y2="82" stroke="#2d3040" stroke-width="2" />
+              <line x1="66" y1="88" x2="84" y2="88" stroke="#2d3040" stroke-width="2" />
+              <!-- Feet -->
+              <rect x="58" y="102" width="10" height="4" rx="1" fill="#111218" />
+              <rect x="82" y="102" width="10" height="4" rx="1" fill="#111218" />
+            </svg>
+            <span id="badge-pc" class="badge-dot text-emerald-400">3</span>
+          </button>
+
+          <!-- Laptop Brain Button (opens left panel) -->
+          <button
+            id="btn-open-laptop"
+            type="button"
+            class="brain-card"
+            aria-label="Open LaptopBrain diagnostics"
+          >
+            <span class="brain-card-label">Laptop Brain</span>
+            <!-- Custom SVG Laptop Icon -->
+            <svg viewBox="0 0 120 120" class="w-28 h-28 drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]" fill="none">
+              <defs>
+                <linearGradient id="screenGlow" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1e40af" />
+                  <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#0f172a" />
+                </linearGradient>
+                <linearGradient id="laptopBase" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#cbd5e1" />
+                  <stop offset="100%" stop-color="#64748b" />
+                </linearGradient>
+              </defs>
+              <!-- Lid -->
+              <rect x="22" y="24" width="76" height="50" rx="5" fill="#1f2230" stroke="#707694" stroke-width="2" />
+              <!-- Display -->
+              <rect x="27" y="29" width="66" height="40" rx="2.5" fill="url(#screenGlow)" />
+              <!-- Diagnostic wave line inside laptop screen -->
+              <polyline points="32,52 44,52 49,40 56,58 63,45 68,52 88,52" stroke="#22ff66" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Keyboard base -->
+              <polygon points="10,88 22,74 98,74 110,88" fill="url(#laptopBase)" stroke="#94a3b8" stroke-width="1.2" />
+              <!-- Keyboard recess -->
+              <polygon points="24,83 29,77 91,77 96,83" fill="#1e222e" />
+              <!-- Front edge -->
+              <rect x="10" y="88" width="100" height="5" rx="2.5" fill="#475569" />
+              <rect x="49" y="89.5" width="22" height="2" rx="1" fill="#1e293b" />
+            </svg>
+            <span id="badge-laptop" class="badge-dot text-emerald-400">3</span>
+          </button>
+        </main>
+
+        <!-- Footer hint -->
+        <footer class="px-5 pb-4 text-center">
+          <p class="mono text-[10px] text-gray-500">
+            USB ADB Reverse: <span class="text-gray-300">adb reverse tcp:8765 tcp:8765</span>
+          </p>
+        </footer>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- LEFT PANEL: LaptopBrain                                   -->
+      <!-- ========================================================= -->
+      <section id="screen-laptop" class="screen screen-left" aria-hidden="true">
+        <header class="px-4 pt-4 pb-3 border-b border-[#343748] flex items-center justify-between gap-2 bg-[#1c1d26]">
+          <button
+            type="button"
+            data-close-panel="laptop"
+            class="px-3 py-2 rounded-xl text-xs font-bold bg-[#292b3a] hover:bg-[#35384b] active:scale-95 border border-[#404358] text-gray-200 transition flex items-center gap-1.5"
+          >
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            Back
+          </button>
+          <div class="text-right min-w-0">
+            <h2 class="neon-title text-xl leading-tight">LaptopBrain</h2>
+            <p id="host-laptop" class="mono text-[10px] text-cyan-400/90 truncate">Host: waiting...</p>
+          </div>
+        </header>
+
+        <!-- Messages + Right Edge Vertical Status Bar -->
+        <div class="flex-1 min-h-0 flex gap-2.5 p-4">
+          <div id="list-laptop" class="msg-scroll flex-1 flex flex-col gap-3"></div>
+          <div class="v-status-bar" aria-label="LaptopBrain status indicator">
+            <div id="bar-laptop" class="v-status-fill state-red"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="px-4 pb-4 pt-2 border-t border-[#323445] bg-[#1c1d26] flex items-center gap-2">
+          <button
+            type="button"
+            data-toggle-add="laptop"
+            class="flex-1 py-2.5 rounded-xl text-xs font-extrabold bg-cyan-500/15 hover:bg-cyan-500/25 active:scale-95 text-cyan-300 border border-cyan-400/40 transition"
+          >
+            + Add Test Note
+          </button>
+          <button
+            type="button"
+            data-clear-panel="laptop"
+            class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-rose-500/15 hover:bg-rose-500/25 active:scale-95 text-rose-300 border border-rose-400/35 transition"
+          >
+            Clear
+          </button>
+        </div>
+
+        <!-- Quick Add Drawer (Hidden by default) -->
+        <div id="drawer-laptop" class="hidden px-4 pb-4 pt-3 bg-[#15161d] border-t border-[#343748] flex-col gap-2.5">
+          <input
+            id="input-laptop"
+            type="text"
+            placeholder="Write diagnostic note..."
+            class="w-full bg-[#20222d] text-sm text-white px-3 py-2 rounded-xl border border-[#3a3d52] focus:outline-none focus:border-cyan-400"
+          />
+          <div class="flex items-center gap-2">
+            <button type="button" data-sev-target="laptop" data-sev="green" class="severity-btn selected flex-1 py-1.5 rounded-lg text-xs font-bold bg-[#143d22] text-[#36ff72]">OK</button>
+            <button type="button" data-sev-target="laptop" data-sev="orange" class="severity-btn flex-1 py-1.5 rounded-lg text-xs font-bold bg-[#472c08] text-[#ffab2e]">Check</button>
+            <button type="button" data-sev-target="laptop" data-sev="red" class="severity-btn flex-1 py-1.5 rounded-lg text-xs font-bold bg-[#471019] text-[#ff4763]">Urgent</button>
+            <button type="button" data-save-note="laptop" class="px-4 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-500 text-slate-950 active:scale-95 transition">Save</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- RIGHT PANEL: PcBrain                                      -->
+      <!-- ========================================================= -->
+      <section id="screen-pc" class="screen screen-right" aria-hidden="true">
+        <header class="px-4 pt-4 pb-3 border-b border-[#343748] flex items-center justify-between gap-2 bg-[#1c1d26]">
+          <button
+            type="button"
+            data-close-panel="pc"
+            class="px-3 py-2 rounded-xl text-xs font-bold bg-[#292b3a] hover:bg-[#35384b] active:scale-95 border border-[#404358] text-gray-200 transition flex items-center gap-1.5"
+          >
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            Back
+          </button>
+          <div class="text-right min-w-0">
+            <h2 class="neon-title text-xl leading-tight">PcBrain</h2>
+            <p id="host-pc" class="mono text-[10px] text-cyan-400/90 truncate">Host: waiting...</p>
+          </div>
+        </header>
+
+        <!-- Messages + Right Edge Vertical Status Bar -->
+        <div class="flex-1 min-h-0 flex gap-2.5 p-4">
+          <div id="list-pc" class="msg-scroll flex-1 flex flex-col gap-3"></div>
+          <div class="v-status-bar" aria-label="PcBrain status indicator">
+            <div id="bar-pc" class="v-status-fill state-red"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="px-4 pb-4 pt-2 border-t border-[#323445] bg-[#1c1d26] flex items-center gap-2">
+          <button
+            type="button"
+            data-toggle-add="pc"
+            class="flex-1 py-2.5 rounded-xl text-xs font-extrabold bg-cyan-500/15 hover:bg-cyan-500/25 active:scale-95 text-cyan-300 border border-cyan-400/40 transition"
+          >
+            + Add Test Note
+          </button>
+          <button
+            type="button"
+            data-clear-panel="pc"
+            class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-rose-500/15 hover:bg-rose-500/25 active:scale-95 text-rose-300 border border-rose-400/35 transition"
+          >
+            Clear
+          </button>
+        </div>
+
+        <!-- Quick Add Drawer (Hidden by default) -->
+        <div id="drawer-pc" class="hidden px-4 pb-4 pt-3 bg-[#15161d] border-t border-[#343748] flex-col gap-2.5">
+          <input
+            id="input-pc"
+            type="text"
+            placeholder="Write diagnostic note..."
+            class="w-full bg-[#20222d] text-sm text-white px-3 py-2 rounded-xl border border-[#3a3d52] focus:outline-none focus:border-cyan-400"
+          />
+          <div class="flex items-center gap-2">
+            <button type="button" data-sev-target="pc" data-sev="green" class="severity-btn selected flex-1 py-1.5 rounded-lg text-xs font-bold bg-[#143d22] text-[#36ff72]">OK</button>
+            <button type="button" data-sev-target="pc" data-sev="orange" class="severity-btn flex-1 py-1.5 rounded-lg text-xs font-bold bg-[#472c08] text-[#ffab2e]">Check</button>
+            <button type="button" data-sev-target="pc" data-sev="red" class="severity-btn flex-1 py-1.5 rounded-lg text-xs font-bold bg-[#471019] text-[#ff4763]">Urgent</button>
+            <button type="button" data-save-note="pc" class="px-4 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-500 text-slate-950 active:scale-95 transition">Save</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Toast Feedback -->
+      <div id="toast" class="toast">Ready</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'universal_brain_state_v1';
+      const DEFAULT_WS_URL = 'ws://127.0.0.1:8765';
+      const RECONNECT_MS = 3000;
+
+      const defaultState = {
+        wsUrl: DEFAULT_WS_URL,
+        hosts: { pc: '', laptop: '' },
+        items: {
+          pc: [
+            { level: 'green', text: 'OK / Normal: System idle & diagnostics ready' },
+            { level: 'orange', text: 'Check Soon: Connect USB cable & run ADB reverse' },
+            { level: 'red', text: 'Urgent: Critical alerts will appear here in red' }
+          ],
+          laptop: [
+            { level: 'green', text: 'OK / Normal: Battery & CPU baseline healthy' },
+            { level: 'orange', text: 'Check Soon: Waiting for live LaptopBrain telemetry' },
+            { level: 'red', text: 'Urgent: Hardware faults will appear here in red' }
+          ]
+        }
+      };
+
+      let state = loadState();
+      let selectedSev = { pc: 'green', laptop: 'green' };
+      let ws = null;
+      let reconnectTimer = null;
+      let toastTimer = null;
+      let manualClose = false;
+
+      // DOM elements
+      const screenHome = document.getElementById('screen-home');
+      const screenPc = document.getElementById('screen-pc');
+      const screenLaptop = document.getElementById('screen-laptop');
+      const wsStatusPill = document.getElementById('ws-status-pill');
+      const wsStatusText = document.getElementById('ws-status-text');
+      const wsUrlInput = document.getElementById('ws-url-input');
+      const btnReconnect = document.getElementById('btn-reconnect');
+      const toastEl = document.getElementById('toast');
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            wsUrl: typeof parsed.wsUrl === 'string' && parsed.wsUrl.trim() ? parsed.wsUrl.trim() : DEFAULT_WS_URL,
+            hosts: {
+              pc: parsed.hosts?.pc || '',
+              laptop: parsed.hosts?.laptop || ''
+            },
+            items: {
+              pc: Array.isArray(parsed.items?.pc) ? parsed.items.pc : defaultState.items.pc,
+              laptop: Array.isArray(parsed.items?.laptop) ? parsed.items.laptop : defaultState.items.laptop
+            }
+          };
+        } catch (err) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getHighestLevel(items) {
+        if (items.some(i => i.level === 'red')) return 'red';
+        if (items.some(i => i.level === 'orange')) return 'orange';
+        return 'green';
+      }
+
+      function renderPanel(source) {
+        const listEl = document.getElementById(`list-${source}`);
+        const barEl = document.getElementById(`bar-${source}`);
+        const hostEl = document.getElementById(`host-${source}`);
+        const badgeEl = document.getElementById(`badge-${source}`);
+        const items = state.items[source] || [];
+
+        const host = state.hosts[source];
+        hostEl.textContent = host ? `Host: ${host}` : 'Host: waiting...';
+
+        const highest = getHighestLevel(items);
+        barEl.className = `v-status-fill state-${highest}`;
+
+        badgeEl.textContent = items.length;
+        badgeEl.className = 'badge-dot ' + (
+          highest === 'red' ? 'text-rose-400' :
+          highest === 'orange' ? 'text-amber-400' :
+          'text-emerald-400'
+        );
+
+        if (items.length === 0) {
+          listEl.innerHTML = `
+            <div class="h-full flex items-center justify-center text-center px-4">
+              <p class="mono text-xs text-gray-500">No diagnostic codes recorded.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const labelMap = {
+          green: 'OK',
+          orange: 'CHECK',
+          red: 'URGENT'
+        };
+
+        listEl.innerHTML = items.map((item, idx) => {
+          const lvl = ['green', 'orange', 'red'].includes(item.level) ? item.level : 'green';
+          return `
+            <div class="msg-card level-${lvl}">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="mono text-[10px] font-bold tracking-wider uppercase ${
+                  lvl === 'red' ? 'text-rose-400' : lvl === 'orange' ? 'text-amber-400' : 'text-emerald-400'
+                }">${labelMap[lvl]}</span>
+                <button
+                  type="button"
+                  data-del-source="${source}"
+                  data-del-idx="${idx}"
+                  class="text-[11px] text-gray-500 hover:text-rose-400 px-1 transition"
+                  aria-label="Delete message"
+                >✕</button>
+              </div>
+              <p class="msg-text level-${lvl}">${escapeHtml(item.text)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderPanel('pc');
+        renderPanel('laptop');
+      }
+
+      function setConnectionUI(connected) {
+        if (connected) {
+          wsStatusPill.classList.remove('disconnected');
+          wsStatusPill.classList.add('connected');
+          wsStatusText.textContent = 'USB Connected';
+        } else {
+          wsStatusPill.classList.remove('connected');
+          wsStatusPill.classList.add('disconnected');
+          wsStatusText.textContent = 'Disconnected';
+        }
+      }
+
+      function scheduleReconnect() {
+        clearTimeout(reconnectTimer);
+        if (manualClose) return;
+        reconnectTimer = setTimeout(() => {
+          connectWebSocket(false);
+        }, RECONNECT_MS);
+      }
+
+      function connectWebSocket(isManual) {
+        clearTimeout(reconnectTimer);
+        const url = wsUrlInput.value.trim() || DEFAULT_WS_URL;
+        state.wsUrl = url;
+        saveState();
+
+        if (ws) {
+          try {
+            manualClose = true;
+            ws.close();
+          } catch (e) {}
+        }
+        manualClose = false;
+
+        if (isManual) {
+          showToast('Connecting...');
+        }
+
+        try {
+          ws = new WebSocket(url);
+
+          ws.onopen = function () {
+            setConnectionUI(true);
+            showToast('USB Connected');
+          };
+
+          ws.onmessage = function (event) {
+            try {
+              const payload = JSON.parse(event.data);
+              const source = payload.source === 'laptop' ? 'laptop' : payload.source === 'pc' ? 'pc' : null;
+              if (!source) return;
+
+              if (typeof payload.host === 'string' && payload.host.trim()) {
+                state.hosts[source] = payload.host.trim();
+              }
+
+              if (Array.isArray(payload.items)) {
+                state.items[source] = payload.items.map(it => ({
+                  level: ['green', 'orange', 'red'].includes(it.level) ? it.level : 'green',
+                  text: String(it.text || '')
+                }));
+              }
+
+              saveState();
+              renderPanel(source);
+            } catch (err) {
+              // Ignore malformed JSON frames
+            }
+          };
+
+          ws.onerror = function () {
+            setConnectionUI(false);
+          };
+
+          ws.onclose = function () {
+            setConnectionUI(false);
+            scheduleReconnect();
+          };
+        } catch (err) {
+          setConnectionUI(false);
+          scheduleReconnect();
+        }
+      }
+
+      // Navigation helpers
+      function openPanel(target) {
+        if (target === 'pc') {
+          screenLaptop.classList.remove('active');
+          screenPc.classList.add('active');
+          screenPc.setAttribute('aria-hidden', 'false');
+          screenHome.classList.remove('shift-right');
+          screenHome.classList.add('shift-left');
+        } else {
+          screenPc.classList.remove('active');
+          screenLaptop.classList.add('active');
+          screenLaptop.setAttribute('aria-hidden', 'false');
+          screenHome.classList.remove('shift-left');
+          screenHome.classList.add('shift-right');
+        }
+      }
+
+      function closePanels() {
+        screenPc.classList.remove('active');
+        screenLaptop.classList.remove('active');
+        screenPc.setAttribute('aria-hidden', 'true');
+        screenLaptop.setAttribute('aria-hidden', 'true');
+        screenHome.classList.remove('shift-left', 'shift-right');
+      }
+
+      // Event bindings
+      document.getElementById('btn-open-pc').addEventListener('click', () => openPanel('pc'));
+      document.getElementById('btn-open-laptop').addEventListener('click', () => openPanel('laptop'));
+
+      document.querySelectorAll('[data-close-panel]').forEach(btn => {
+        btn.addEventListener('click', closePanels);
+      });
+
+      btnReconnect.addEventListener('click', () => connectWebSocket(true));
+      wsUrlInput.addEventListener('change', () => connectWebSocket(true));
+
+      document.querySelectorAll('[data-toggle-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-toggle-add');
+          const drawer = document.getElementById(`drawer-${target}`);
+          drawer.classList.toggle('hidden');
+          drawer.classList.toggle('flex');
+          if (!drawer.classList.contains('hidden')) {
+            document.getElementById(`input-${target}`).focus();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-sev-target]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-sev-target');
+          const sev = btn.getAttribute('data-sev');
+          selectedSev[target] = sev;
+          document.querySelectorAll(`[data-sev-target="${target}"]`).forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        });
+      });
+
+      document.querySelectorAll('[data-save-note]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-save-note');
+          const input = document.getElementById(`input-${target}`);
+          const text = input.value.trim();
+          if (!text) return;
+
+          state.items[target].unshift({ level: selectedSev[target], text });
+          input.value = '';
+          saveState();
+          renderPanel(target);
+          showToast('Note added');
+        });
+      });
+
+      document.querySelectorAll('[data-clear-panel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-clear-panel');
+          state.items[target] = [];
+          saveState();
+          renderPanel(target);
+          showToast(`${target === 'pc' ? 'PcBrain' : 'LaptopBrain'} cleared`);
+        });
+      });
+
+      // Delegate delete buttons inside both lists
+      ['pc', 'laptop'].forEach(source => {
+        document.getElementById(`list-${source}`).addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-del-source]');
+          if (!delBtn) return;
+          const idx = Number(delBtn.getAttribute('data-del-idx'));
+          if (Number.isInteger(idx) && idx >= 0) {
+            state.items[source].splice(idx, 1);
+            saveState();
+            renderPanel(source);
+          }
+        });
+      });
+
+      // Initialize
+      wsUrlInput.value = state.wsUrl;
+      renderAll();
+      connectWebSocket(false);
+    })();
+  </script>
+</body>
+</html>
